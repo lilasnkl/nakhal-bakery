@@ -21,3 +21,11 @@ export const cuts = {
   'sweet-miladi-concept': [960, 772],
   'sweet-soiree': [960, 698],
 };
+
+// ومقاسات الأرغفة النائمة على الرف في public/assets/lay
+export const lying = {
+  'sandwich-soft': [1074, 447],
+  'sandwich-hard-sesame': [1102, 481],
+  'sandwich-hard-plain': [1077, 428],
+  'sandwich-brioche': [1077, 481],
+};

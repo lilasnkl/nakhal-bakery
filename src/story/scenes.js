@@ -2,6 +2,7 @@
 // الكاميرا تنزل طوال القصة: المطبخ يخرج من الأعلى والغيم يطلع من تحت، ثم يخرج هو ويظهر الفرن.
 import { clamp, ease, lerp, span } from '../lib/math.js';
 import { hopDrop } from './performer.js';
+import { createTrail } from './trail.js';
 import { FLIGHT, GALLERY, LANDING } from './timeline.js';
 
 const HERO_LAYERS = ['plate', 'b1', 'b2', 'b3', 'hook', 'mill'];
@@ -40,6 +41,7 @@ export function createScenes({ s, $, $$, hero, rig, heroRig, current }) {
     duneNight: $('.dune img + img'),
     end: $('.end'),
   };
+  const drawTrail = createTrail({ s, $, $$ });
   let frames = 0;
   let heroReady = false;
 
@@ -179,6 +181,7 @@ export function createScenes({ s, $, $$, hero, rig, heroRig, current }) {
     const rise = ease(leaving);
     kitchen(dt, leaving, rise);
     sky(e, leaving, rise);
+    drawTrail(s.p - FLIGHT);
     flightCopy();
     gallery(e);
     oven(e);

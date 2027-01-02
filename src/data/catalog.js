@@ -1,5 +1,6 @@
 // بيانات الأصناف والمنتجات: أضف أو عدّل هنا، والصفحات والروابط تتولد وحدها.
-// kind: الاسم المفرد الذي يسبق اسم المنتج في صفحته. heap: أكثر من حبة من المنتج على الرف.
+// kind: الاسم المفرد الذي يسبق اسم المنتج في صفحته. shelfWidth: أكبر أو أصغر من 1 لمنتج أطول أو أقصر من رفاقه على الرف.
+// lying: أرغفة طويلة لها صورة نائمة على الرف في public/assets/lay.
 // info: اترك القيمة null حتى تصل بيانات موثوقة من صاحب المشروع.
 const info = () => ({ ingredients: null, sizes: null, allergens: null, storage: null });
 const img = (n) => `/assets/products/${n}.webp`;
@@ -8,12 +9,12 @@ export const categories = [
   {
     slug: 'sandwich',
     name: 'السندويش',
-    heap: true,
+    lying: true,
     world: 'عالم السندويش',
     line: 'سمون يحمل كل ما تحب',
     image: '/assets/categories/sandwich.webp',
     products: [
-      { slug: 'soft', name: 'خبز طري', image: img('sandwich-soft'), info: info() },
+      { slug: 'soft', name: 'خبز طري', image: img('sandwich-soft'), shelfWidth: 1.05, info: info() },
       {
         slug: 'hard',
         name: 'خبز قاسي',
@@ -21,17 +22,16 @@ export const categories = [
         info: info(),
         variants: [
           { slug: 'sesame', name: 'مع سمسم', image: img('sandwich-hard-sesame') },
-          { slug: 'plain', name: 'بلا سمسم', image: img('sandwich-hard-plain') },
+          { slug: 'plain', name: 'بلا سمسم', image: img('sandwich-hard-plain'), shelfWidth: 0.93 },
         ],
       },
-      { slug: 'brioche', name: 'بريوش', image: img('sandwich-brioche'), info: info() },
+      { slug: 'brioche', name: 'بريوش', image: img('sandwich-brioche'), shelfWidth: 0.84, info: info() },
     ],
   },
   {
     slug: 'croissant',
     name: 'الكروسان',
     kind: 'كروسان',
-    heap: true,
     world: 'عالم الكروسان',
     line: 'طبقات تتكسر بصوتٍ خفيف',
     image: '/assets/categories/croissant.webp',
@@ -60,7 +60,6 @@ export const categories = [
     slug: 'kaak',
     name: 'الكعك',
     kind: 'كعك',
-    heap: true,
     world: 'عالم الكعك',
     line: 'رفيق الشاي من أول النهار',
     image: '/assets/categories/kaak.webp',
@@ -110,9 +109,13 @@ export const shelfItems = (c) =>
         v,
         key,
         name,
+        label: [p.name, v?.name],
         title: c.kind && !name.startsWith(c.kind) ? `${c.kind} ${name}` : name,
+        shelfWidth: v?.shelfWidth ?? p.shelfWidth,
         url: productUrl(c, p, v),
       };
     })
   );
+export const allItems = () => categories.flatMap(shelfItems);
 export const cutUrl = (key) => `/assets/cut/${key}.webp`;
+export const shelfImage = ({ c, key }) => (c.lying ? `/assets/lay/${key}.webp` : cutUrl(key));

@@ -223,7 +223,10 @@ export function home(root) {
 
   const routes = {
     top: () => teleport(0, { zone: 'before', cur: 0 }),
-    fly: () => gate.to(FLIGHT + 2.35, true),
+    fly() {
+      if (gate.zone === 'before') gate.to(FLIGHT + 2.35, true);
+      else teleport(FLIGHT + 2.35, { zone: 'before', cur: 0 });
+    },
     kinds() {
       if (gate.zone !== 'gallery') teleport(gate.center(gate.cur), { zone: 'gallery', cur: gate.cur });
     },

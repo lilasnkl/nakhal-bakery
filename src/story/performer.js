@@ -30,6 +30,25 @@ const hopArc = (s) => {
 // أثناء النطة تنزل الكاميرا مع الكروت قليلاً، فيبقى الخباز كاملاً داخل الشاشة
 export const hopDrop = (s) => hopArc(s) * s.H * 0.085;
 
+// نقطة التقاط المنطاد: يمين الشاشة وفوق، ومنها يبدأ النزول
+const catchPoint = (s) => ({
+  x: s.W * (s.m.tall ? 0.63 : 0.79),
+  y: s.H * (s.m.tall ? 0.37 : 0.49),
+  size: s.m.fly * 0.78,
+});
+
+// مكان الخباز وحجمه في الرحلة. q: ما مضى منها
+export function flightAt(s, q) {
+  const from = catchPoint(s);
+  const k = ease(span(q, 0, 2));
+  const drift = span(q, 0, 0.5);
+  return {
+    x: lerp(from.x, s.W * (s.m.tall ? 0.5 : 0.29), k) + Math.sin(s.t * 0.7) * s.W * 0.008 * drift,
+    y: lerp(from.y, s.H * (s.m.tall ? 0.45 : 0.66), k) + Math.sin(s.t * 1.1) * s.H * 0.012 * drift,
+    size: lerp(from.size, s.m.fly, k),
+  };
+}
+
 // s: حالة القصة المشتركة، current: رقم الكرت الحالي
 export function createPerformer({ s, rig, hero, flour, topping, current }) {
   let leapt = false;
@@ -37,13 +56,6 @@ export function createPerformer({ s, rig, hero, flour, topping, current }) {
   const cardTop = () => ({ x: s.W / 2, y: s.m.top });
 
   // ---------- من الطاولة إلى المنطاد
-  // نقطة التقاط المنطاد: يمين الشاشة وفوق، ومنها يبدأ النزول
-  const catchPoint = () => ({
-    x: s.W * (s.m.tall ? 0.63 : 0.79),
-    y: s.H * (s.m.tall ? 0.37 : 0.49),
-    size: s.m.fly * 0.78,
-  });
-
   function leap() {
     const k = span(s.p, 0.8, FLIGHT - 0.02);
     if (k <= 0) {
@@ -65,7 +77,7 @@ export function createPerformer({ s, rig, hero, flour, topping, current }) {
       });
     }
     // ينط عن الطاولة وتنزل الكاميرا معه، وتهبط السمونة فوقه فيمسك حبالها دون أن يغيب عن الشاشة
-    const to = catchPoint();
+    const to = catchPoint(s);
     const a = ease(k);
     const x = lerp(fromX, to.x, a);
     const y = lerp(fromY, to.y, a) - Math.sin(k * Math.PI) * s.H * (s.m.tall ? 0.12 : 0.22);
@@ -92,22 +104,11 @@ export function createPerformer({ s, rig, hero, flour, topping, current }) {
     return [wide * Math.sin(s.t * 1.55) + s.speed * 0.05, wide * 1.55 * Math.cos(s.t * 1.55)];
   };
 
-  function flightAt(q) {
-    const from = catchPoint();
-    const k = ease(span(q, 0, 2));
-    const drift = span(q, 0, 0.5);
-    return {
-      x: lerp(from.x, s.W * (s.m.tall ? 0.5 : 0.29), k) + Math.sin(s.t * 0.7) * s.W * 0.008 * drift,
-      y: lerp(from.y, s.H * (s.m.tall ? 0.45 : 0.66), k) + Math.sin(s.t * 1.1) * s.H * 0.012 * drift,
-      size: lerp(from.size, s.m.fly, k),
-    };
-  }
-
   function fly(q) {
     const [angle, velocity] = swing(q);
     const grip = span(q, 0, 0.35);
     drawPose(rig, 'balloon', {
-      ...flightAt(q),
+      ...flightAt(s, q),
       rot: -angle * grip * 0.28 - 0.05 * (1 - span(q, 0, 1.6)),
       t: s.t,
       anim: { swing: angle * grip, swingV: velocity * grip },
@@ -117,7 +118,7 @@ export function createPerformer({ s, rig, hero, flour, topping, current }) {
   // ---------- الهبوط على أول كرت
   function land(k) {
     const { W, H, m, t } = s;
-    const from = flightAt(FLIGHT_LENGTH);
+    const from = flightAt(s, FLIGHT_LENGTH);
     const to = cardTop();
     const [angle] = swing(3);
     const go = span(k, 0.06, 0.8);

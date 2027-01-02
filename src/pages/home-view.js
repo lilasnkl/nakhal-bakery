@@ -1,6 +1,7 @@
 // قالب الصفحة الأولى: المشاهد فوق بعضها داخل مسرح واحد ثابت، والقصة تحركها.
 import { site } from '../data/site.js';
 import { categories, categoryUrl } from '../data/catalog.js';
+import { trailHtml } from '../story/trail.js';
 import { arrowIcon, contactBlock } from '../ui.js';
 
 const HAT = `
@@ -45,6 +46,7 @@ const heroHtml = () => `
 
 const flightHtml = () => `
   <div class="sky" aria-hidden="true"><i class="sky-far"></i><i class="sky-near"></i></div>
+  ${trailHtml()}
   <section class="fly-copy" aria-label="رحلة المنطاد">
     ${site.flight.lines.map((line, i) => `<p class="say say-${i}">${line}</p>`).join('')}
     <div class="fly-end"><h2>${titleLines(site.flight.title)}</h2><p>${site.flight.text}</p></div>

@@ -1,6 +1,7 @@
 // التنقل بين الصفحات دون إعادة تحميل، مع انتقال سينمائي بينها.
 import { findCategory, findProduct } from './data/catalog.js';
 import { prefersCalm } from './lib/dom.js';
+import { motion } from './lib/motion.js';
 import { storyPlace } from './lib/story-place.js';
 import { category, shelfReady } from './pages/category.js';
 import { product } from './pages/product.js';
@@ -71,7 +72,7 @@ async function render({ pop = false } = {}) {
     if (!next.p) setTitle(next.c?.world);
   };
 
-  if (!document.startViewTransition || !page || prefersCalm()) {
+  if (!document.startViewTransition || !page || prefersCalm() || motion.paused) {
     swap();
     page.enter?.();
     return;
@@ -132,7 +133,7 @@ export function startRouter() {
     const link = e.target.closest('a[data-link]');
     if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    visit(link.getAttribute('href'), link.matches('.card, .item') ? link : null);
+    visit(link.getAttribute('href'), link.closest('.card, .item, .kind'));
   });
   addEventListener('popstate', () => render({ pop: true }));
   render();

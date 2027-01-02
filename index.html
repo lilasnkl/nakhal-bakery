@@ -19,11 +19,19 @@
     <header class="bar">
       <a class="brand" href="/" data-nav="top" aria-label="مخبز نخال، البداية"></a>
       <nav aria-label="القائمة">
+        <a class="extra" href="/" data-nav="top">البداية</a>
+        <a class="extra" href="/" data-nav="fly">رحلة المنطاد</a>
         <a href="/" data-nav="kinds">الأصناف</a>
         <a href="/" data-nav="oven">الفرن</a>
       </nav>
+      <div class="tools">
+        <button type="button" class="pill" data-panel="kinds">المخبوزات</button>
+        <button type="button" class="round" data-panel="favorites"></button>
+        <button type="button" class="round pause"></button>
+      </div>
     </header>
     <main id="main" tabindex="-1"></main>
+    <dialog class="panel" aria-labelledby="panel-title"></dialog>
     <div class="veil" aria-hidden="true"></div>
     <noscript>يحتاج هذا الموقع إلى تفعيل JavaScript.</noscript>
     <script type="module" src="/src/main.js"></script>

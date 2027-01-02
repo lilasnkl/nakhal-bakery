@@ -13,7 +13,7 @@ export function calmHome(root) {
     hero.skip
   }</a></div>
     </section>
-    <section class="calm-fly">
+    <section class="calm-fly" id="fly">
       <img src="/assets/actor/balloon.webp" alt="الخباز معلّق بحبال تحت سمونة طائرة" width="988" height="1080">
       <div>
         <h2>${titleLines(flight.title)}</h2>

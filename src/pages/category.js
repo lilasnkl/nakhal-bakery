@@ -1,10 +1,11 @@
 // رفوف المخبز: كل منتجات الصنف واقفة على خشب حقيقي، والخباز يؤشر على ما تختاره.
-import { cutUrl, shelfItems } from '../data/catalog.js';
+import { categories, categoryUrl, shelfImage, shelfItems } from '../data/catalog.js';
 import { listener, prefersCalm, queries } from '../lib/dom.js';
 import { clamp } from '../lib/math.js';
+import { motion } from '../lib/motion.js';
 import { drawPose, FEET } from '../story/actor.js';
 import { Rig } from '../story/rig.js';
-import { cut, foot, others } from '../ui.js';
+import { favButton, foot, icon, others, shelfCut } from '../ui.js';
 
 const POINTER = '/assets/actor/point.webp';
 const NARROW = '(max-width: 760px), (max-width: 1100px) and (orientation: portrait)';
@@ -14,11 +15,7 @@ const LOAD_LIMIT = 700;
 
 // الخشب والمنتجات تُحمّل قبل الدخول حتى يظهر الرف كاملاً دفعة واحدة، مع حد أقصى للانتظار
 export function shelfReady(c) {
-  const urls = [
-    '/assets/shelf/wall.webp',
-    '/assets/shelf/plank.webp',
-    ...shelfItems(c).map((x) => cutUrl(x.key)),
-  ];
+  const urls = ['/assets/shelf/wall.webp', '/assets/shelf/plank.webp', ...shelfItems(c).map(shelfImage)];
   const images = urls.map((url) => {
     const image = new Image();
     image.src = url;
@@ -34,14 +31,31 @@ function rowSizes(count, narrow) {
   return Array.from({ length: Math.ceil(count / most) }, (_, row) => Math.min(most, count - row * most));
 }
 
-const itemHtml = (c, item, i) => `
-  <a class="item" href="${item.url}" data-link data-key="${item.key}" style="--i:${i}">
-    <span class="heap">
-      ${c.heap ? cut(item.key, '', 'mate a') + cut(item.key, '', 'mate b') : ''}
-      ${cut(item.key, item.title, 'front')}
+const itemHtml = (item, i) => {
+  const [name, type] = item.label;
+  return `
+  <div class="item" data-key="${item.key}" style="--i:${i};--size:${item.shelfWidth ?? 1}">
+    <span class="heap">${shelfCut(item, 'front')}</span>
+    <span class="tag">
+      <a href="${item.url}" data-link><span><strong>${name}</strong>${type ? ` ${type}` : ''}</span>${icon(
+    'next'
+  )}</a>
+      ${favButton(item)}
     </span>
-    <span class="tag"><strong>${item.name}</strong><small>التفاصيل</small></span>
-  </a>`;
+  </div>`;
+};
+
+// الصنف السابق والتالي، والرفوف تدور: بعد الأخير يأتي الأول
+function nearHtml(c) {
+  const at = categories.indexOf(c);
+  const near = (step) => categories[(at + step + categories.length) % categories.length];
+  const [prev, next] = [near(-1), near(1)];
+  return `
+  <nav class="near" aria-label="الصنف السابق والتالي">
+    <a href="${categoryUrl(prev)}" data-link rel="prev">${icon('prev')}${prev.name}</a>
+    <a href="${categoryUrl(next)}" data-link rel="next">${next.name}${icon('next')}</a>
+  </nav>`;
+}
 
 const pageHtml = (c) => `
   <section class="shelves" aria-label="منتجات ${c.name}">
@@ -52,6 +66,7 @@ const pageHtml = (c) => `
       </nav>
       <h1>${c.world}</h1>
       <p>${c.line}</p>
+      ${nearHtml(c)}
       <canvas class="baker" aria-hidden="true"></canvas>
     </header>
     <div class="rows"></div>
@@ -75,7 +90,7 @@ export function category(root, c) {
     let i = 0;
     rows.innerHTML = rowSizes(items.length, narrow.matches)
       .map((size) => {
-        const row = items.slice(i, i + size).map((item) => itemHtml(c, item, i++));
+        const row = items.slice(i, i + size).map((item) => itemHtml(item, i++));
         return `<div class="row n${size}">${row.join('')}</div>`;
       })
       .join('');
@@ -123,12 +138,13 @@ export function category(root, c) {
   function frame(now) {
     if (dead) return;
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    // مع زر الإيقاف يبقى كل شيء مرسوماً في مكانه بلا حركة
+    const dt = motion.paused ? 0 : Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     const box = canvas.getBoundingClientRect();
     if (box.bottom < 0 || document.hidden) return;
     t += dt;
-    hop = Math.min(1, hop + dt / 0.75);
+    hop = motion.paused ? 1 : Math.min(1, hop + dt / 0.75);
 
     const node = held ?? nodes[Math.floor(t / TOUR_TIME) % nodes.length];
     if (node !== shown) {
